@@ -298,7 +298,7 @@ const saved = () => { try { return +localStorage.getItem(KEY) || mem; } catch { 
 const save = n => { mem = n; try { n ? localStorage.setItem(KEY, n) : localStorage.removeItem(KEY); } catch {} };
 
 async function open_(name, raw) {
-  const res = await fetch('c/' + name + '.json?v=3', {cache: 'no-cache'});
+  const res = await fetch('c/' + name + '.json?v=4', {cache: 'no-cache'});
   if (!res.ok) { if (res.status === 404 || res.status === 403) return null; throw Error(res.status); }
   let j; try { j = await res.json(); } catch { return null; }
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
