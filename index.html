@@ -214,9 +214,10 @@ h1{z-index:5}
 #mv{padding:22px 16px;background:#7a0616;color:#fff3c4;text-align:center}
 #mv p{margin:0 0 12px;font-size:20px}
 #mv iframe{display:block;width:min(100%,400px);height:225px;margin:0 auto 12px;border:4px solid var(--gold);border-radius:14px;background:#000}
-#mv a{display:inline-block;padding:10px 22px;border-radius:12px;background:var(--gold);color:#7a0616}
+#mv p{max-width:26em;margin-inline:auto}#mv b{font:400 22px/1.5 "Dela Gothic One",Impact,sans-serif;color:var(--gold)}
+#mv a{display:inline-block;margin:0 4px 8px;padding:10px 22px;border-radius:12px;background:var(--gold);color:#7a0616}
 </style>
-<section id="mv" hidden aria-label="Bài hát Tết"><p>Bài hát Tết: Vạn Sự Như Ý - Trúc Nhân</p><div id="khung"></div><a href="https://www.youtube.com/watch?v=hjYOanJelUs" target="_blank" rel="noopener">Nghe trên YouTube</a></section>
+<section id="mv" hidden aria-label="Bài chiêu tài"><p><b>MONEYMONEYMONEY - CORTIS</b><br>Bài hát nhằm thu hút tiền bạc và may mắn trong năm 2027 cho các bồ iu</p><div id="khung"></div><a href="https://www.youtube.com/watch?v=OhdvNHmJDsw" target="_blank" rel="noopener">Nghe trên YouTube</a> <a href="https://open.spotify.com/track/0soE3o6dUx6YiSzpUkfyBE" target="_blank" rel="noopener">Nghe trên Spotify</a></section>
 <section id="choi">
   <h2 class="gold">Chơi Tết với tui</h2><p>Bốn trò vui thôi, không ăn tiền thiệt nha bồ.</p>
   <div class="tabs" role="group" aria-label="Chọn trò chơi"><button type="button" aria-pressed="true">Hứng lộc</button><button type="button" aria-pressed="false">Bầu cua</button><button type="button" aria-pressed="false">Ô ăn quan</button><button type="button" aria-pressed="false">Ném còn</button></div>
@@ -278,7 +279,7 @@ h1{z-index:5}
   <div id="done" hidden><b>Lời chúc tới tui rồi!</b><p>Cảm ơn bồ nha. Năm mới phát tài phát lộc!</p><button id="more" type="button" class="y">Viết thêm lời nữa</button></div>
 </section>
 <section id="inbox" hidden><div><h2>Hộp thư của Quỳnh Anh</h2><p id="cnt"></p><ul id="list"></ul></div></section>
-<div id="loa"><button id="nhac" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="5.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg><span>Bật nhạc</span></button><button id="hat" type="button" class="y">Bài hát Tết</button></div>
+<div id="loa"><button id="nhac" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="5.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg><span>Bật nhạc</span></button><button id="hat" type="button" class="y">Bài chiêu tài</button></div>
 <dialog id="big" aria-label="Xem thiệp cỡ lớn"><button type="button" class="y">Đóng</button><img alt=""></dialog>
 
 <script>
@@ -391,16 +392,16 @@ function sing() {
   if (window.claude) return;
   if (on) music(false);
   if (!yt) {
-    yt = document.createElement('iframe'); yt.title = 'Vạn Sự Như Ý - Trúc Nhân'; yt.allow = 'autoplay; encrypted-media; picture-in-picture'; yt.allowFullscreen = true; yt.referrerPolicy = 'strict-origin-when-cross-origin';
-    yt.src = 'https://www.youtube.com/embed/hjYOanJelUs?autoplay=1&playsinline=1&rel=0&loop=1&playlist=hjYOanJelUs&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    yt = document.createElement('iframe'); yt.title = 'MONEYMONEYMONEY - CORTIS'; yt.allow = 'autoplay; encrypted-media; picture-in-picture'; yt.allowFullscreen = true; yt.referrerPolicy = 'strict-origin-when-cross-origin';
+    yt.src = 'https://www.youtube.com/embed/OhdvNHmJDsw?autoplay=1&playsinline=1&rel=0&loop=1&playlist=OhdvNHmJDsw&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
     // hỏi trình phát tới khi nó trả lời; 9 giây chưa hát được thì bật nhạc không lời chữa cháy
     let n = 0; const hoi = setInterval(() => { if (nghe || ++n > 20) return clearInterval(hoi); try { yt.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1}), '*'); } catch {} }, 500);
-    setTimeout(() => { if (!hatThat && sung) { sung = false; $('hat').textContent = 'Bài hát Tết'; music(true); } }, 9000);
+    setTimeout(() => { if (!hatThat && sung) { sung = false; $('hat').textContent = 'Bài chiêu tài'; music(true); } }, 9000);
     $('khung').append(yt);
   } else tell('playVideo');
   sung = true; label(true); $('hat').textContent = 'Nhạc không lời';
 }
-function unsing() { tell('pauseVideo'); sung = false; $('hat').textContent = 'Bài hát Tết'; }
+function unsing() { tell('pauseVideo'); sung = false; $('hat').textContent = 'Bài chiêu tài'; }
 addEventListener('message', e => {
   if (!yt || e.source !== yt.contentWindow || e.origin !== 'https://www.youtube.com') return;
   let m; try { m = JSON.parse(e.data); } catch { return; }
@@ -410,11 +411,11 @@ addEventListener('message', e => {
   else if (st === 1) { hatThat = sung = true; label(true); $('hat').textContent = 'Nhạc không lời'; if (on) music(false); if (talk) tell('setVolume', 12); }
   else if (st === 2) { sung = false; if (!on) label(false); }
 });
-$('nhac').onclick = () => { asked = true; if (sung) { tell('pauseVideo'); sung = false; label(false); } else if (yt && $('hat').textContent !== 'Bài hát Tết') { tell('playVideo'); sung = true; label(true); } else music(!on); };
+$('nhac').onclick = () => { asked = true; if (sung) { tell('pauseVideo'); sung = false; label(false); } else if (yt && $('hat').textContent !== 'Bài chiêu tài') { tell('playVideo'); sung = true; label(true); } else music(!on); };
 $('hat').onclick = () => {
   asked = true; hush();
   if (window.claude) { $('mv').hidden = false; $('mv').scrollIntoView({block: 'center'}); return; }
-  if ($('hat').textContent === 'Bài hát Tết') { sing(); $('mv').scrollIntoView({block: 'center'}); } else { unsing(); music(true); }
+  if ($('hat').textContent === 'Bài chiêu tài') { sing(); $('mv').scrollIntoView({block: 'center'}); } else { unsing(); music(true); }
 };
 // Giọng đọc dùng thẻ audio: iPhone đang gạt im lặng vẫn nghe được. Hỏng thì thử cách phát thứ hai.
 const loa = new Audio(); loa.preload = 'auto'; loa.playsInline = true;
