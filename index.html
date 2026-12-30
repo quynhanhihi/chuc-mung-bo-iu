@@ -216,6 +216,7 @@ h1{z-index:5}
 #mv p{margin:0 0 12px;font-size:20px}
 #mv iframe{display:block;width:min(100%,400px);height:225px;margin:0 auto 12px;border:4px solid var(--gold);border-radius:14px;background:#000}
 #mv p{max-width:26em;margin-inline:auto}#mv b{font:400 22px/1.5 "Dela Gothic One",Impact,sans-serif;color:var(--gold)}
+#khung.cho{position:relative}#khung.cho iframe{opacity:0}#khung.cho::after{content:'Đang mở nhạc...';position:absolute;inset:0;display:grid;place-items:center}
 #khung2{width:min(100%,400px);margin:0 auto 12px}#khung2 iframe{height:152px;border:0;margin:0;width:100%}
 #mv a{display:inline-block;margin:0 4px 8px;padding:10px 22px;border-radius:12px;background:var(--gold);color:#7a0616}
 </style>
@@ -389,22 +390,27 @@ async function music(want) {
 // Trình duyệt chỉ cho web phát tiếng sau khi người xem chạm vào trang, nên bị chặn thì chạm đâu cũng hát.
 // Chỉ đổi qua nhạc không lời khi người xem tự bấm. Trang trên Claude không nhúng được YouTube nên dùng nhạc nền.
 const YT = 'https://www.youtube.com';
-let yt = null, ytOn = false, ytHong = false, sp = null, spOn = false, spMo = false, muon = false, hen = 0;
+let yt = null, cam = false, ytChay = false, moLuc = 0, ytOn = false, ytHong = false, sp = null, spOn = false, spMo = false, muon = false, hen = 0;
 const sung = () => ytOn || spOn;
 const tell = (func, ...args) => { try { yt?.contentWindow.postMessage(JSON.stringify({event: 'command', func, args}), '*'); } catch {} };
 const label = () => { const v = on || sung(); $('nhac').querySelector('span').textContent = v ? 'Tắt nhạc' : 'Bật nhạc'; $('nhac').setAttribute('aria-pressed', v); $('hat').textContent = on || window.claude ? 'Bài chiêu tài' : 'Nhạc không lời'; };
+// Trình duyệt có cho phát tiếng ngay không? Không thì video chạy câm trước, chạm một cái là có tiếng.
+const duocTieng = () => { try { if (navigator.getAutoplayPolicy) return navigator.getAutoplayPolicy('mediaelement') === 'allowed'; const c = new (window.AudioContext || window.webkitAudioContext)(), ok = c.state === 'running'; c.close(); return ok; } catch { return false; } };
 function moYt() {
+  cam = !duocTieng(); $('khung').classList.add('cho');
+  // 6 giây chưa chạy (bị đòi đăng nhập, bị chặn) thì giấu luôn khung YouTube, đưa Spotify ra
+  setTimeout(() => { if (ytChay) return; ytHong = true; $('khung').hidden = true; $('khung2').hidden = false; if (asked && muon) quaSp(); }, 6000);
   yt = document.createElement('iframe'); yt.title = 'MONEYMONEYMONEY - CORTIS'; yt.allow = 'autoplay; encrypted-media; picture-in-picture'; yt.allowFullscreen = true; yt.referrerPolicy = 'strict-origin-when-cross-origin';
-  yt.src = YT + '/embed/OhdvNHmJDsw?autoplay=1&playsinline=1&rel=0&loop=1&playlist=OhdvNHmJDsw&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+  yt.src = YT + '/embed/OhdvNHmJDsw?autoplay=1' + (cam ? '&mute=1' : '') + '&playsinline=1&rel=0&loop=1&playlist=OhdvNHmJDsw&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
   $('khung').append(yt);
-  let n = 0; const hoi = setInterval(() => { if (ytOn || ++n > 40) return clearInterval(hoi); try { yt.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1}), '*'); } catch {} }, 500);
+  let n = 0; const hoi = setInterval(() => { if (ytChay || ++n > 40) return clearInterval(hoi); try { yt.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1}), '*'); } catch {} }, 500);
 }
 function moSp() { // nạp sẵn trình phát Spotify để dự phòng
   window.onSpotifyIframeApiReady = api => { const o = document.createElement('div'); $('khung2').replaceChildren(o); api.createController(o, {uri: 'spotify:track:0soE3o6dUx6YiSzpUkfyBE', height: 152, width: '100%'}, c => {
     sp = c; c.addListener('playback_update', e => {
       const {isPaused, position, duration} = e.data;
       if (duration && position >= duration - 400 && muon && !talk) { spOn = true; setTimeout(() => { if (muon && !ytOn) { c.seek(0); c.play(); } }, 700); return; }
-      spOn = !isPaused; if (spOn) { if (ytOn) tell('pauseVideo'); if (on) music(false); $('khung').hidden = !ytOn; } label();
+      spOn = !isPaused; if (spOn) { if (ytOn) tell('pauseVideo'); if (on) music(false); $('khung').hidden = true; } label();
     });
     if (spMo) { $('khung2').hidden = false; if (muon) c.play(); }
   }); };
@@ -414,17 +420,22 @@ function quaSp() { if (!muon || ytOn) return; ytHong = spMo = true; $('khung2').
 function sing() { // gọi trong lúc người xem vừa chạm
   muon = true; if (on) music(false);
   if (ytHong) { quaSp(); return; }
-  tell('unMute'); tell('playVideo'); clearTimeout(hen); hen = setTimeout(quaSp, 4500);
+  cam = false; moLuc = Date.now(); tell('unMute'); tell('setVolume', talk ? 10 : 100); tell('playVideo');
+  if (ytChay) { ytOn = true; label(); return; }
+  clearTimeout(hen); hen = setTimeout(quaSp, 4500);
 }
-function unsing() { muon = false; clearTimeout(hen); tell('pauseVideo'); try { sp?.pause(); } catch {} ytOn = spOn = false; label(); }
+function unsing() { muon = false; clearTimeout(hen); tell('pauseVideo'); try { sp?.pause(); } catch {} ytOn = ytChay = spOn = false; label(); }
 addEventListener('message', e => {
   if (!yt || e.source !== yt.contentWindow || e.origin !== YT) return;
   let m; try { m = JSON.parse(e.data); } catch { return; }
   const st = m.event === 'onStateChange' ? m.info : m.info?.playerState;
-  if (m.event === 'onError') { ytOn = false; ytHong = true; quaSp(); }
+  if (m.event === 'onError') { ytOn = ytChay = false; ytHong = true; $('khung').hidden = true; $('khung2').hidden = false; if (asked) quaSp(); }
   else if (st === 1 && !muon && document.activeElement !== yt) tell('pauseVideo'); // tin trễ sau khi đã đổi nhạc
-  else if (st === 1) { if (!ytOn) { ytOn = true; ytHong = false; muon = true; clearTimeout(hen); if (on) music(false); if (spOn) { try { sp.pause(); } catch {} } $('khung').hidden = false; $('khung2').hidden = true; tell('setVolume', talk ? 10 : 100); label(); } }
-  else if (st === 2 && ytOn) { ytOn = false; label(); }
+  else if (st === 1 && cam) { // đang chạy câm, chờ cú chạm
+    if (spOn) { tell('pauseVideo'); return; }
+    ytChay = true; ytHong = false; $('khung').hidden = false; $('khung').classList.remove('cho'); $('khung2').hidden = true; }
+  else if (st === 1) { ytChay = true; $('khung').classList.remove('cho'); if (!ytOn) { ytOn = true; ytHong = false; muon = true; clearTimeout(hen); if (on) music(false); if (spOn) { try { sp.pause(); } catch {} } $('khung').hidden = false; $('khung2').hidden = true; tell('setVolume', talk ? 10 : 100); label(); } }
+  else if (st === 2 && ytChay) { if (muon && Date.now() - moLuc < 1500) { moLuc = 0; tell('playVideo'); return; } ytOn = ytChay = false; label(); }
 });
 $('nhac').onclick = () => { asked = true; if (on) music(false); else if (sung()) unsing(); else window.claude ? music(true) : sing(); label(); };
 $('hat').onclick = () => {
