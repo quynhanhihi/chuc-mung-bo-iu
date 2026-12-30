@@ -109,6 +109,7 @@ h1{z-index:5}
 .down{position:relative;z-index:6;color:#fff3c4;font-size:19px;text-underline-offset:4px;padding:10px 18px;border-radius:12px;background:#7a0616}
 #redo{min-height:44px;font:17px Itim,sans-serif;background:#7a0616;border:2px dashed var(--gold);box-shadow:none}
 </style>
+<button id="mo" type="button" hidden><img src="img/goat.webp" alt=""><b>Chúc mừng bồ iu</b><span>Đang gói lì xì...</span></button>
 <main id="stage" class="lockd">
   <img class="lan l1" src="img/lantern.webp" alt=""><img class="lan l2" src="img/lantern.webp" alt="">
   <div class="doi d1" aria-hidden="true"><span>TÂN</span><span>NIÊN</span><span>HẠNH</span><span>PHÚC</span><span>BÌNH</span><span>AN</span><span>TIẾN</span></div>
@@ -216,6 +217,11 @@ h1{z-index:5}
 #mv p{margin:0 0 12px;font-size:20px}
 #mv iframe{display:block;width:min(100%,400px);height:225px;margin:0 auto 12px;border:4px solid var(--gold);border-radius:14px;background:#000}
 #mv p{max-width:26em;margin-inline:auto}#mv b{font:400 22px/1.5 "Dela Gothic One",Impact,sans-serif;color:var(--gold)}
+#mo{position:fixed;inset:0;z-index:999;border:0;margin:0;padding:24px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#c8102e url(img/bg.jpg) center/cover;color:#ffd84d;font:inherit;cursor:pointer;touch-action:manipulation;transition:opacity .45s}
+#mo[hidden]{display:none}#mo.di{opacity:0;pointer-events:none}#mo img{width:min(58vw,260px);height:auto}
+#mo b{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;font-size:clamp(30px,9vw,54px);line-height:1.15;text-align:center;text-shadow:0 3px 0 #7a0616}
+#mo span{background:#ffd84d;color:#7a0616;border-radius:16px;padding:14px 26px;font-size:20px;font-weight:700}#mo:disabled{cursor:default}#mo:disabled span{background:#7a0616;color:#ffe9a8}
+@media (prefers-reduced-motion:no-preference){#mo:enabled span{animation:nhun 1.1s ease-in-out infinite}@keyframes nhun{50%{transform:scale(1.07)}}}
 #khung.cho{position:relative}#khung.cho iframe{opacity:0}#khung.cho::after{content:'Đang mở nhạc...';position:absolute;inset:0;display:grid;place-items:center}
 #khung2{width:min(100%,400px);margin:0 auto 12px}#khung2 iframe{height:152px;border:0;margin:0;width:100%}
 #mv a{display:inline-block;margin:0 4px 8px;padding:10px 22px;border-radius:12px;background:var(--gold);color:#7a0616}
@@ -396,10 +402,14 @@ const tell = (func, ...args) => { try { yt?.contentWindow.postMessage(JSON.strin
 const label = () => { const v = on || sung(); $('nhac').querySelector('span').textContent = v ? 'Tắt nhạc' : 'Bật nhạc'; $('nhac').setAttribute('aria-pressed', v); $('hat').textContent = on || window.claude ? 'Bài chiêu tài' : 'Nhạc không lời'; };
 // Trình duyệt có cho phát tiếng ngay không? Không thì video chạy câm trước, chạm một cái là có tiếng.
 const duocTieng = () => { try { if (navigator.getAutoplayPolicy) return navigator.getAutoplayPolicy('mediaelement') === 'allowed'; const c = new (window.AudioContext || window.webkitAudioContext)(), ok = c.state === 'running'; c.close(); return ok; } catch { return false; } };
+// Máy chặn tiếng: hiện màn "chạm để mở lì xì", chờ trình phát sẵn sàng rồi mới cho chạm để cú chạm đó ra nhạc liền.
+function sanSang() { const b = $('mo'); if (b.hidden || !b.disabled) return; b.disabled = false; b.querySelector('span').textContent = 'Chạm để mở lì xì'; }
+function moMan() { $('mo').disabled = true; $('mo').hidden = false; setTimeout(sanSang, 6500); }
+$('mo').onclick = () => { $('mo').classList.add('di'); setTimeout(() => { $('mo').hidden = true; }, 450); };
 function moYt() {
   cam = !duocTieng(); $('khung').classList.add('cho');
   // 6 giây chưa chạy (bị đòi đăng nhập, bị chặn) thì giấu luôn khung YouTube, đưa Spotify ra
-  setTimeout(() => { if (ytChay) return; ytHong = true; $('khung').hidden = true; $('khung2').hidden = false; if (asked && muon) quaSp(); }, 6000);
+  setTimeout(() => { if (ytChay) return; ytHong = true; $('khung').hidden = true; $('khung2').hidden = false; sanSang(); if ((asked || !cam) && muon) quaSp(); }, 5000);
   yt = document.createElement('iframe'); yt.title = 'MONEYMONEYMONEY - CORTIS'; yt.allow = 'autoplay; encrypted-media; picture-in-picture'; yt.allowFullscreen = true; yt.referrerPolicy = 'strict-origin-when-cross-origin';
   yt.src = YT + '/embed/OhdvNHmJDsw?autoplay=1' + (cam ? '&mute=1' : '') + '&playsinline=1&rel=0&loop=1&playlist=OhdvNHmJDsw&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
   $('khung').append(yt);
@@ -429,11 +439,11 @@ addEventListener('message', e => {
   if (!yt || e.source !== yt.contentWindow || e.origin !== YT) return;
   let m; try { m = JSON.parse(e.data); } catch { return; }
   const st = m.event === 'onStateChange' ? m.info : m.info?.playerState;
-  if (m.event === 'onError') { ytOn = ytChay = false; ytHong = true; $('khung').hidden = true; $('khung2').hidden = false; if (asked) quaSp(); }
+  if (m.event === 'onError') { ytOn = ytChay = false; ytHong = true; $('khung').hidden = true; $('khung2').hidden = false; sanSang(); if (asked || !cam) quaSp(); }
   else if (st === 1 && !muon && document.activeElement !== yt) tell('pauseVideo'); // tin trễ sau khi đã đổi nhạc
   else if (st === 1 && cam) { // đang chạy câm, chờ cú chạm
     if (spOn) { tell('pauseVideo'); return; }
-    ytChay = true; ytHong = false; $('khung').hidden = false; $('khung').classList.remove('cho'); $('khung2').hidden = true; }
+    ytChay = true; ytHong = false; sanSang(); $('khung').hidden = false; $('khung').classList.remove('cho'); $('khung2').hidden = true; }
   else if (st === 1) { ytChay = true; $('khung').classList.remove('cho'); if (!ytOn) { ytOn = true; ytHong = false; muon = true; clearTimeout(hen); if (on) music(false); if (spOn) { try { sp.pause(); } catch {} } $('khung').hidden = false; $('khung2').hidden = true; tell('setVolume', talk ? 10 : 100); label(); } }
   else if (st === 2 && ytChay) { if (muon && Date.now() - moLuc < 1500) { moLuc = 0; tell('playVideo'); return; } ytOn = ytChay = false; label(); }
 });
@@ -444,9 +454,14 @@ $('hat').onclick = () => {
   if (on) sing(); else { unsing(); music(true); } label();
 };
 // Vào web là phát luôn; trình duyệt chặn thì chờ cú chạm đầu tiên
-if (!window.claude) { $('mv').hidden = false; muon = true; moYt(); moSp(); }
-function cham(e) { if (asked) return; asked = true; if (e.target.closest?.('#loa')) { return; } if (window.claude) music(true); else if (!sung()) sing(); }
+if (!window.claude) { $('mv').hidden = false; muon = true; moYt(); moSp(); if (cam) moMan(); }
+else if (!duocTieng()) { moMan(); sanSang(); }
+function cham(e) { if (asked || (!$('mo').hidden && $('mo').disabled)) return; asked = true; if (e.target.closest?.('#loa')) { return; } if (window.claude) music(true); else if (!sung()) sing(); }
 label(); addEventListener('click', cham, true); addEventListener('keydown', cham, true);
+// iPhone không báo "click" khi chạm vào nền trang, nên nghe thêm cú nhấc tay; đang vuốt trang thì bỏ qua
+let vx = 0, vy = 0;
+addEventListener('touchstart', e => { vx = e.touches[0].clientX; vy = e.touches[0].clientY; }, {capture: true, passive: true});
+addEventListener('touchend', e => { const t = e.changedTouches[0]; if (!$('mo').hidden && $('mo').disabled) return; if (Math.hypot(t.clientX - vx, t.clientY - vy) < 12) cham(e); }, {capture: true, passive: true});
 // Giọng đọc dùng thẻ audio: iPhone đang gạt im lặng vẫn nghe được. Hỏng thì thử cách phát thứ hai.
 const loa = new Audio(); loa.preload = 'auto'; loa.playsInline = true;
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
