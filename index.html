@@ -211,13 +211,15 @@ h1{z-index:5}
 #loa{position:fixed;right:12px;bottom:12px;z-index:20;display:flex;gap:8px}
 #loa button{min-height:46px;padding:6px 14px;font:18px Itim,sans-serif;border-radius:99px;display:flex;align-items:center;gap:7px}
 #loa svg{width:20px;height:20px}
+.nl #loa{bottom:70px!important}
 #mv{padding:22px 16px;background:#7a0616;color:#fff3c4;text-align:center}
 #mv p{margin:0 0 12px;font-size:20px}
 #mv iframe{display:block;width:min(100%,400px);height:225px;margin:0 auto 12px;border:4px solid var(--gold);border-radius:14px;background:#000}
 #mv p{max-width:26em;margin-inline:auto}#mv b{font:400 22px/1.5 "Dela Gothic One",Impact,sans-serif;color:var(--gold)}
+#khung2{width:min(100%,400px);margin:0 auto 12px}#khung2 iframe{height:152px;border:0;margin:0;width:100%}
 #mv a{display:inline-block;margin:0 4px 8px;padding:10px 22px;border-radius:12px;background:var(--gold);color:#7a0616}
 </style>
-<section id="mv" hidden aria-label="Bài chiêu tài"><p><b>MONEYMONEYMONEY - CORTIS</b><br>Bài hát nhằm thu hút tiền bạc và may mắn trong năm 2027 cho các bồ iu</p><div id="khung"></div><a href="https://www.youtube.com/watch?v=OhdvNHmJDsw" target="_blank" rel="noopener">Nghe trên YouTube</a> <a href="https://open.spotify.com/track/0soE3o6dUx6YiSzpUkfyBE" target="_blank" rel="noopener">Nghe trên Spotify</a></section>
+<section id="mv" hidden aria-label="Bài chiêu tài"><p><b>MONEYMONEYMONEY - CORTIS</b><br>Bài hát nhằm thu hút tiền bạc và may mắn trong năm 2027 cho các bồ iu</p><div id="khung"></div><div id="khung2" hidden></div><a href="https://www.youtube.com/watch?v=OhdvNHmJDsw" target="_blank" rel="noopener">Nghe trên YouTube</a> <a href="https://open.spotify.com/track/0soE3o6dUx6YiSzpUkfyBE" target="_blank" rel="noopener">Nghe trên Spotify</a></section>
 <section id="choi">
   <h2 class="gold">Chơi Tết với tui</h2><p>Bốn trò vui thôi, không ăn tiền thiệt nha bồ.</p>
   <div class="tabs" role="group" aria-label="Chọn trò chơi"><button type="button" aria-pressed="true">Hứng lộc</button><button type="button" aria-pressed="false">Bầu cua</button><button type="button" aria-pressed="false">Ô ăn quan</button><button type="button" aria-pressed="false">Ném còn</button></div>
@@ -279,7 +281,7 @@ h1{z-index:5}
   <div id="done" hidden><b>Lời chúc tới tui rồi!</b><p>Cảm ơn bồ nha. Năm mới phát tài phát lộc!</p><button id="more" type="button" class="y">Viết thêm lời nữa</button></div>
 </section>
 <section id="inbox" hidden><div><h2>Hộp thư của Quỳnh Anh</h2><p id="cnt"></p><ul id="list"></ul></div></section>
-<div id="loa"><button id="nhac" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="5.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg><span>Bật nhạc</span></button><button id="hat" type="button" class="y">Bài chiêu tài</button></div>
+<div id="loa"><button id="nhac" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="5.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg><span>Bật nhạc</span></button><button id="hat" type="button" class="y">Nhạc không lời</button></div>
 <dialog id="big" aria-label="Xem thiệp cỡ lớn"><button type="button" class="y">Đóng</button><img alt=""></dialog>
 
 <script>
@@ -290,6 +292,7 @@ const MA_GUI = window.claude ? '' : '10270e60-e7be-4f37-9c4f-2d79b907a684', TEST
 const WORDS = ['LỘC', 'TÀI', 'MAY', 'PHÚC', 'VUI', 'DANH', 'THẮNG', 'AN'];
 const SPOT = [[7, 37], [29, 31], [54, 31], [76, 37], [5, 67], [27, 62], [56, 62], [78, 67]];
 const COL = [['#d8142c', '#a80a20', '#ffd257'], ['#e0287a', '#a80f55', '#fff0a8'], ['#0f8a5a', '#04604e', '#ffe27a'], ['#d8142c', '#a80a20', '#ffd257'], ['#1a5ad0', '#0a2a8a', '#ffe27a'], ['#d8142c', '#a80a20', '#ffd257'], ['#7a2fd0', '#4a1290', '#ffe27a'], ['#e0287a', '#a80f55', '#fff0a8']];
+if (/netlify\.app$/.test(location.hostname)) document.documentElement.classList.add('nl'); // chừa chỗ cho nhãn Netlify
 const $ = i => document.getElementById(i), stage = $('stage'), wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, pause = ms => wait(calm ? 0 : ms);
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), KEY = 'loc-dinh-mui-2027';
@@ -317,7 +320,7 @@ function view(s) {
   $('sub').textContent = {pick: 'Bồ chọn 1 trong 8 bao nha, mỗi người chỉ hái được 1 lần', ready: 'Bao này là của bồ'}[s] || 'Tui có 8 bao lì xì cho bồ chọn nè';
 }
 $('lock').onsubmit = async e => {
-  e.preventDefault(); if (!asked) { asked = true; window.claude ? music(true) : sing(); }
+  e.preventDefault();
   const code = $('passcode').value.trim(), b = $('lock').querySelector('button');
   if (!code) { $('err').textContent = 'Bồ chưa nhập mật khẩu.'; return; }
   b.disabled = true; $('err').textContent = 'Đợi tui xíu...';
@@ -373,56 +376,73 @@ let ac = null, bg = null, gain = null, on = false, asked = false, voice = '', he
 const ctx = () => { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
 const vol = v => gain && gain.gain.setTargetAtTime(v, ac.currentTime, .15);
 async function music(want) {
-  on = want; $('nhac').querySelector('span').textContent = on ? 'Tắt nhạc' : 'Bật nhạc'; $('nhac').setAttribute('aria-pressed', on);
+  on = want; label();
   try {
     if (!on) { vol(0); return; }
     ctx();
     if (!gain) { gain = ac.createGain(); gain.gain.value = 0; gain.connect(ac.destination); }
     if (!bg) { bg = 1; const b = await ac.decodeAudioData(await (await fetch('am/nhac.mp3')).arrayBuffer()); bg = ac.createBufferSource(); bg.buffer = b; bg.loop = true; bg.connect(gain); bg.start(); }
     if (on) vol(talk ? .07 : .4);
-  } catch { bg = null; on = false; $('nhac').querySelector('span').textContent = 'Bật nhạc'; }
+  } catch { bg = null; on = false; label(); }
 }
-// Bài hát: phát bằng trình phát YouTube chính chủ, tự hát khi bồ bấm "Vô nha".
-// Trang trên Claude không cho nhúng YouTube nên ở đó chỉ có nhạc nền và nút mở YouTube.
-let yt = null, sung = false, nghe = false, hatThat = false;
+// Bài chiêu tài: vào web là phát. YouTube trước, YouTube không chịu phát thì qua Spotify, cùng một bài.
+// Trình duyệt chỉ cho web phát tiếng sau khi người xem chạm vào trang, nên bị chặn thì chạm đâu cũng hát.
+// Chỉ đổi qua nhạc không lời khi người xem tự bấm. Trang trên Claude không nhúng được YouTube nên dùng nhạc nền.
+const YT = 'https://www.youtube.com';
+let yt = null, ytOn = false, ytHong = false, sp = null, spOn = false, spMo = false, muon = false, hen = 0;
+const sung = () => ytOn || spOn;
 const tell = (func, ...args) => { try { yt?.contentWindow.postMessage(JSON.stringify({event: 'command', func, args}), '*'); } catch {} };
-const label = v => { $('nhac').querySelector('span').textContent = v ? 'Tắt nhạc' : 'Bật nhạc'; $('nhac').setAttribute('aria-pressed', v); };
-function sing() {
-  $('mv').hidden = false;
-  if (window.claude) return;
-  if (on) music(false);
-  if (!yt) {
-    yt = document.createElement('iframe'); yt.title = 'MONEYMONEYMONEY - CORTIS'; yt.allow = 'autoplay; encrypted-media; picture-in-picture'; yt.allowFullscreen = true; yt.referrerPolicy = 'strict-origin-when-cross-origin';
-    yt.src = 'https://www.youtube.com/embed/OhdvNHmJDsw?autoplay=1&playsinline=1&rel=0&loop=1&playlist=OhdvNHmJDsw&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
-    // hỏi trình phát tới khi nó trả lời; 9 giây chưa hát được thì bật nhạc không lời chữa cháy
-    let n = 0; const hoi = setInterval(() => { if (nghe || ++n > 20) return clearInterval(hoi); try { yt.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1}), '*'); } catch {} }, 500);
-    setTimeout(() => { if (!hatThat && sung) { sung = false; $('hat').textContent = 'Bài chiêu tài'; music(true); } }, 9000);
-    $('khung').append(yt);
-  } else tell('playVideo');
-  sung = true; label(true); $('hat').textContent = 'Nhạc không lời';
+const label = () => { const v = on || sung(); $('nhac').querySelector('span').textContent = v ? 'Tắt nhạc' : 'Bật nhạc'; $('nhac').setAttribute('aria-pressed', v); $('hat').textContent = on || window.claude ? 'Bài chiêu tài' : 'Nhạc không lời'; };
+function moYt() {
+  yt = document.createElement('iframe'); yt.title = 'MONEYMONEYMONEY - CORTIS'; yt.allow = 'autoplay; encrypted-media; picture-in-picture'; yt.allowFullscreen = true; yt.referrerPolicy = 'strict-origin-when-cross-origin';
+  yt.src = YT + '/embed/OhdvNHmJDsw?autoplay=1&playsinline=1&rel=0&loop=1&playlist=OhdvNHmJDsw&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+  $('khung').append(yt);
+  let n = 0; const hoi = setInterval(() => { if (ytOn || ++n > 40) return clearInterval(hoi); try { yt.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1}), '*'); } catch {} }, 500);
 }
-function unsing() { tell('pauseVideo'); sung = false; $('hat').textContent = 'Bài chiêu tài'; }
+function moSp() { // nạp sẵn trình phát Spotify để dự phòng
+  window.onSpotifyIframeApiReady = api => { const o = document.createElement('div'); $('khung2').replaceChildren(o); api.createController(o, {uri: 'spotify:track:0soE3o6dUx6YiSzpUkfyBE', height: 152, width: '100%'}, c => {
+    sp = c; c.addListener('playback_update', e => {
+      const {isPaused, position, duration} = e.data;
+      if (duration && position >= duration - 400 && muon && !talk) { spOn = true; setTimeout(() => { if (muon && !ytOn) { c.seek(0); c.play(); } }, 700); return; }
+      spOn = !isPaused; if (spOn) { if (ytOn) tell('pauseVideo'); if (on) music(false); $('khung').hidden = !ytOn; } label();
+    });
+    if (spMo) { $('khung2').hidden = false; if (muon) c.play(); }
+  }); };
+  const s = document.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true; document.body.append(s);
+}
+function quaSp() { if (!muon || ytOn) return; ytHong = spMo = true; $('khung2').hidden = false; try { sp?.play(); } catch {} }
+function sing() { // gọi trong lúc người xem vừa chạm
+  muon = true; if (on) music(false);
+  if (ytHong) { quaSp(); return; }
+  tell('unMute'); tell('playVideo'); clearTimeout(hen); hen = setTimeout(quaSp, 4500);
+}
+function unsing() { muon = false; clearTimeout(hen); tell('pauseVideo'); try { sp?.pause(); } catch {} ytOn = spOn = false; label(); }
 addEventListener('message', e => {
-  if (!yt || e.source !== yt.contentWindow || e.origin !== 'https://www.youtube.com') return;
+  if (!yt || e.source !== yt.contentWindow || e.origin !== YT) return;
   let m; try { m = JSON.parse(e.data); } catch { return; }
-  nghe = true;
   const st = m.event === 'onStateChange' ? m.info : m.info?.playerState;
-  if (m.event === 'onError') { unsing(); music(true); } // hãng nhạc chặn thì quay về nhạc nền
-  else if (st === 1) { hatThat = sung = true; label(true); $('hat').textContent = 'Nhạc không lời'; if (on) music(false); if (talk) tell('setVolume', 12); }
-  else if (st === 2) { sung = false; if (!on) label(false); }
+  if (m.event === 'onError') { ytOn = false; ytHong = true; quaSp(); }
+  else if (st === 1 && !muon && document.activeElement !== yt) tell('pauseVideo'); // tin trễ sau khi đã đổi nhạc
+  else if (st === 1) { if (!ytOn) { ytOn = true; ytHong = false; muon = true; clearTimeout(hen); if (on) music(false); if (spOn) { try { sp.pause(); } catch {} } $('khung').hidden = false; $('khung2').hidden = true; tell('setVolume', talk ? 10 : 100); label(); } }
+  else if (st === 2 && ytOn) { ytOn = false; label(); }
 });
-$('nhac').onclick = () => { asked = true; if (sung) { tell('pauseVideo'); sung = false; label(false); } else if (yt && $('hat').textContent !== 'Bài chiêu tài') { tell('playVideo'); sung = true; label(true); } else music(!on); };
+$('nhac').onclick = () => { asked = true; if (on) music(false); else if (sung()) unsing(); else window.claude ? music(true) : sing(); label(); };
 $('hat').onclick = () => {
   asked = true; hush();
   if (window.claude) { $('mv').hidden = false; $('mv').scrollIntoView({block: 'center'}); return; }
-  if ($('hat').textContent === 'Bài chiêu tài') { sing(); $('mv').scrollIntoView({block: 'center'}); } else { unsing(); music(true); }
+  if (on) sing(); else { unsing(); music(true); } label();
 };
+// Vào web là phát luôn; trình duyệt chặn thì chờ cú chạm đầu tiên
+if (!window.claude) { $('mv').hidden = false; muon = true; moYt(); moSp(); }
+function cham(e) { if (asked) return; asked = true; if (e.target.closest?.('#loa')) { return; } if (window.claude) music(true); else if (!sung()) sing(); }
+label(); addEventListener('click', cham, true); addEventListener('keydown', cham, true);
 // Giọng đọc dùng thẻ audio: iPhone đang gạt im lặng vẫn nghe được. Hỏng thì thử cách phát thứ hai.
 const loa = new Audio(); loa.preload = 'auto'; loa.playsInline = true;
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
 let clip = '';
 function load(v) { voice = v || ''; heard = false; if (clip) URL.revokeObjectURL(clip); clip = ''; if (!voice) return; clip = URL.createObjectURL(new Blob([bytes(voice)], {type: 'audio/mpeg'})); loa.src = clip; loa.load(); }
-function duck(v) { if (on) vol(v ? .05 : .4); tell('setVolume', v ? 10 : 100); }
+let spCho = false;
+function duck(v) { if (on) vol(v ? .05 : .4); tell('setVolume', v ? 10 : 100); if (v && spOn) { spCho = true; try { sp.pause(); } catch {} } else if (!v && spCho) { spCho = false; if (muon && !ytOn) try { sp.resume(); } catch {} } }
 function hush() { turn++; if (talk) { const t = talk; talk = null; if (t === loa) loa.pause(); else { t.onended = null; try { t.stop(); } catch {} } } $('read').textContent = 'Nghe đọc to'; $('luck').textContent = $('luck').dataset.t || ''; duck(false); }
 loa.onended = () => { if (talk === loa) hush(); };
 function speak() {
@@ -439,7 +459,7 @@ function speak() {
   });
 }
 $('read').onclick = () => { if (talk) { hush(); return; } if (!flipped()) { $('card').classList.add('flip'); side(); } speak(); };
-function ting(f, d = .12, t = 'triangle') { if (!on && !sung) return; try { const o = ctx().createOscillator(), g = ac.createGain(); o.type = t; o.frequency.value = f; g.gain.setValueAtTime(.16, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch {} }
+function ting(f, d = .12, t = 'triangle') { if (!on && !sung()) return; try { const o = ctx().createOscillator(), g = ac.createGain(); o.type = t; o.frequency.value = f; g.gain.setValueAtTime(.16, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch {} }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 
 // Game 1: Dê hứng lộc
