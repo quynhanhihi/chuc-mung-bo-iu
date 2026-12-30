@@ -383,7 +383,7 @@ async function music(want) {
 }
 // Bài hát: phát bằng trình phát YouTube chính chủ, tự hát khi bồ bấm "Vô nha".
 // Trang trên Claude không cho nhúng YouTube nên ở đó chỉ có nhạc nền và nút mở YouTube.
-let yt = null, sung = false;
+let yt = null, sung = false, nghe = false, hatThat = false;
 const tell = (func, ...args) => { try { yt?.contentWindow.postMessage(JSON.stringify({event: 'command', func, args}), '*'); } catch {} };
 const label = v => { $('nhac').querySelector('span').textContent = v ? 'Tắt nhạc' : 'Bật nhạc'; $('nhac').setAttribute('aria-pressed', v); };
 function sing() {
@@ -393,7 +393,9 @@ function sing() {
   if (!yt) {
     yt = document.createElement('iframe'); yt.title = 'Vạn Sự Như Ý - Trúc Nhân'; yt.allow = 'autoplay; encrypted-media; picture-in-picture'; yt.allowFullscreen = true; yt.referrerPolicy = 'strict-origin-when-cross-origin';
     yt.src = 'https://www.youtube.com/embed/hjYOanJelUs?autoplay=1&playsinline=1&rel=0&loop=1&playlist=hjYOanJelUs&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
-    yt.onload = () => { try { yt.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1}), '*'); } catch {} };
+    // hỏi trình phát tới khi nó trả lời; 9 giây chưa hát được thì bật nhạc không lời chữa cháy
+    let n = 0; const hoi = setInterval(() => { if (nghe || ++n > 20) return clearInterval(hoi); try { yt.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1}), '*'); } catch {} }, 500);
+    setTimeout(() => { if (!hatThat && sung) { sung = false; $('hat').textContent = 'Bài hát Tết'; music(true); } }, 9000);
     $('khung').append(yt);
   } else tell('playVideo');
   sung = true; label(true); $('hat').textContent = 'Nhạc không lời';
@@ -402,9 +404,10 @@ function unsing() { tell('pauseVideo'); sung = false; $('hat').textContent = 'B�
 addEventListener('message', e => {
   if (!yt || e.source !== yt.contentWindow || e.origin !== 'https://www.youtube.com') return;
   let m; try { m = JSON.parse(e.data); } catch { return; }
+  nghe = true;
   const st = m.event === 'onStateChange' ? m.info : m.info?.playerState;
   if (m.event === 'onError') { unsing(); music(true); } // hãng nhạc chặn thì quay về nhạc nền
-  else if (st === 1) { sung = true; label(true); if (on) music(false); if (talk) tell('setVolume', 12); }
+  else if (st === 1) { hatThat = sung = true; label(true); $('hat').textContent = 'Nhạc không lời'; if (on) music(false); if (talk) tell('setVolume', 12); }
   else if (st === 2) { sung = false; if (!on) label(false); }
 });
 $('nhac').onclick = () => { asked = true; if (sung) { tell('pauseVideo'); sung = false; label(false); } else if (yt && $('hat').textContent !== 'Bài hát Tết') { tell('playVideo'); sung = true; label(true); } else music(!on); };
