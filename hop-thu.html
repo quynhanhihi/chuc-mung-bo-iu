@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Hộp thư Tết</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="icon.png">
+<style>
+@import url(font/font.css);
+:root{color-scheme:light;--red:#cf3227;--gold:#ffcf5c;--paper:#fffdf8;--ink:#4a2a20;--line:#5b3a2e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#fffaf0 url(img/bg.jpg) center/cover fixed;color:var(--ink);font:18px/1.5 Itim,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:auto;padding:28px 16px 80px}h1,h2{margin:0;color:var(--red);font:800 clamp(30px,7vw,46px)/1.25 "Baloo 2",sans-serif}h2{font-size:26px}
+button{min-height:46px;padding:6px 18px;border:3px solid var(--line);border-radius:99px;background:var(--red);color:#fff;font:800 18px/1.3 "Baloo 2",sans-serif;box-shadow:0 4px 0 var(--line);cursor:pointer}button.y{background:var(--gold);color:#6b2a1a}button.w{background:#fff;color:var(--ink)}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}button:disabled{opacity:.6}
+:focus-visible{outline:4px solid #2f6fc4;outline-offset:3px}
+input{width:100%;min-height:50px;padding:10px 16px;border:3px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);font:18px Itim,sans-serif}
+.the{padding:22px;border:4px solid var(--line);border-radius:30px;background:var(--paper)}
+#vao,#chua{max-width:420px;margin:12vh auto 0;display:grid;gap:14px;text-align:center}#vao label{display:grid;gap:4px;text-align:left}#loi{margin:0;color:#b00d25;min-height:1.5em}
+.dau{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}.loc{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}.loc button[aria-pressed=true]{background:var(--gold)}
+#ds{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));padding:0;margin:0;list-style:none}
+.pb{position:relative;display:block;width:100%;aspect-ratio:1.5;padding:0;border-radius:22px;overflow:hidden;background:var(--g);color:var(--ink);box-shadow:0 6px 0 #5b3a2e44;text-align:center;transition:transform .2s}
+@media(hover:hover){.pb:hover{transform:translateY(-6px) rotate(-1deg)}}
+.pb svg{position:absolute;inset:0;width:100%;height:100%}.pb img{position:absolute;left:50%;top:36%;width:56px;translate:-50% -50%}.pb span{position:absolute;left:12px;right:12px;bottom:32px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:20px}.pb time{position:absolute;left:0;right:0;bottom:11px;font:16px/1.2 Itim,sans-serif}.pb i{position:absolute;right:10px;top:10px;padding:1px 11px;border:3px solid var(--line);border-radius:99px;background:var(--red);color:#fff;font-style:normal;font-size:15px}
+dialog{width:min(calc(100vw - 24px),520px);max-height:calc(100vh - 24px);padding:0;border:4px solid var(--line);border-radius:30px;color:var(--ink);overflow:auto;animation:mo .35s ease-out}dialog::backdrop{background:#5b3a2ecc}@keyframes mo{from{transform:translateY(40px) scale(.85);opacity:0}}
+dialog div{padding:22px}dialog p{margin:8px 0 14px;white-space:pre-line;overflow-wrap:anywhere;font-size:20px;line-height:1.6}dialog time{font-size:16px}.nut{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;max-width:calc(100vw - 32px);padding:10px 22px;border:3px solid var(--line);border-radius:22px;background:#fff;box-shadow:0 4px 0 var(--line)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<section id="chua" class="the" hidden><h1>Hộp thư chưa nối</h1><p>Hộp thư này cần nối với kho thư trên máy chủ thì mới dùng được. Trong lúc chờ, thư vẫn bay về mail như thường.</p></section>
+<form id="vao" class="the" hidden><h1>Hộp thư Tết</h1><label for="mail">Mail của chủ nhà<input id="mail" type="email" autocomplete="username" required></label><label for="mk">Mật khẩu<input id="mk" type="password" autocomplete="current-password" required></label><button>Mở hộp thư</button><p id="loi" role="alert"></p></form>
+<section id="hop" hidden><div class="dau"><div><h1>Hộp thư Tết</h1><span id="dem" role="status"></span></div><button id="ra" type="button" class="w">Khóa hộp thư</button></div>
+<div class="loc" role="group" aria-label="Lọc thư"><button type="button" class="w" data-l="moi" aria-pressed="false">Chưa đọc</button><button type="button" class="w" data-l="het" aria-pressed="true">Tất cả</button><button type="button" class="w" data-l="an" aria-pressed="false">Đã ẩn</button></div><ul id="ds"></ul></section>
+</main><dialog id="xem" aria-labelledby="xten"><div><h2 id="xten"></h2><time id="xluc"></time><p id="xloi"></p><div class="nut" style="padding:0"><button id="xdong" type="button">Đóng</button><button id="xan" type="button" class="y"></button><button id="xxoa" type="button" class="w">Xóa thư</button></div></div></dialog><div id="toast" role="status" hidden></div>
+<script>
+{
+const KHO = {url: '', key: ''}; // điền cùng địa chỉ và khoá anon như trong index.html
+const $ = i => document.getElementById(i), GIAY = {kem: '#fff6e3', 'hồng': '#ffe6ea', xanh: '#e6f1ff', 'lá': '#e8f7ea'}, P = 'phien-hop-thu';
+let phien = null, thu = [], loc = 'het', dang = null, hen = 0, ht = 0, biet = null;
+const nho = v => { phien = v; try { v ? sessionStorage.setItem(P, JSON.stringify(v)) : sessionStorage.removeItem(P); } catch {} };
+const bao = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(ht); ht = setTimeout(() => { $('toast').hidden = true; }, 3800); };
+const dau = () => ({apikey: KHO.key, 'Content-Type': 'application/json'});
+async function xin(kieu, o) { const r = await fetch(KHO.url + '/auth/v1/token?grant_type=' + kieu, {method: 'POST', headers: dau(), body: JSON.stringify(o)}); if (!r.ok) throw Error(r.status); const j = await r.json(); nho({a: j.access_token, r: j.refresh_token}); }
+async function goi(duoi, o = {}, lan = 0) { const r = await fetch(KHO.url + '/rest/v1/' + duoi, {...o, headers: {...dau(), ...o.headers, Authorization: 'Bearer ' + phien.a}}); if (r.status === 401 && !lan) { try { await xin('refresh_token', {refresh_token: phien.r}); } catch { khoa(); throw Error('het phien'); } return goi(duoi, o, 1); } if (!r.ok) throw Error(r.status); return r.status === 204 ? null : r.json().catch(() => null); }
+const gio = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('vi-VN', {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'}); };
+function ve() {
+  const moi = thu.filter(t => !t.da_doc && !t.an).length, L = thu.filter(t => loc === 'an' ? t.an : !t.an && (loc === 'het' || !t.da_doc)); document.title = (moi ? '(' + moi + ') ' : '') + 'Hộp thư Tết'; $('dem').textContent = thu.length ? thu.length + ' lá thư, ' + moi + ' lá chưa đọc' : 'Chưa có lá thư nào';
+  $('ds').replaceChildren(...L.map(t => { const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('span'), g = document.createElement('time'); b.type = 'button'; b.className = 'pb'; b.style.setProperty('--g', GIAY[t.giay] || GIAY.kem); b.innerHTML = '<svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L150 104L300 0" fill="#ffffff80" stroke="#5b3a2e" stroke-width="3"/></svg><img src="img/mat-vui.webp" alt="">'; n.textContent = t.ten; g.textContent = gio(t.luc); b.append(n, g); if (!t.da_doc) { const i = document.createElement('i'); i.textContent = 'Mới'; b.append(i); } b.onclick = () => mo(t); li.append(b); return li; }));
+}
+async function lay() { try { const m = await goi('thu?select=*&order=luc.desc&limit=500'); const them = biet ? m.filter(t => !biet.has(t.id)) : []; biet = new Set(m.map(t => t.id)); thu = m; ve(); if (them.length) bao('Có thư mới từ ' + them.map(t => t.ten).slice(0, 3).join(', ') + '!'); } catch (e) { if (phien) bao('Chưa lấy được thư, tui sẽ thử lại.'); } }
+async function sua(t, o) { await goi('thu?id=eq.' + t.id, {method: 'PATCH', headers: {Prefer: 'return=minimal'}, body: JSON.stringify(o)}); Object.assign(t, o); ve(); }
+function mo(t) { dang = t; $('xten').textContent = t.ten; $('xluc').textContent = gio(t.luc); $('xloi').textContent = t.loi; $('xem').style.background = GIAY[t.giay] || GIAY.kem; $('xan').textContent = t.an ? 'Bỏ ẩn' : 'Ẩn thư'; $('xxoa').textContent = 'Xóa thư'; $('xem').showModal(); if (!t.da_doc) sua(t, {da_doc: true}).catch(() => {}); }
+$('xdong').onclick = () => $('xem').close(); $('xan').onclick = async () => { try { await sua(dang, {an: !dang.an}); $('xem').close(); bao(dang.an ? 'Đã ẩn thư.' : 'Thư hiện lại rồi.'); } catch { bao('Chưa ẩn được, bồ thử lại nha.'); } };
+$('xxoa').onclick = async () => { if ($('xxoa').textContent === 'Xóa thư') { $('xxoa').textContent = 'Bấm lần nữa để xóa hẳn'; return; } try { await goi('thu?id=eq.' + dang.id, {method: 'DELETE', headers: {Prefer: 'return=minimal'}}); thu = thu.filter(t => t !== dang); ve(); $('xem').close(); bao('Đã xóa thư.'); } catch { bao('Chưa xóa được, bồ thử lại nha.'); } };
+document.querySelectorAll('.loc button').forEach((b, i, A) => b.onclick = () => { loc = b.dataset.l; A.forEach(x => x.setAttribute('aria-pressed', x === b)); ve(); });
+function khoa() { nho(null); thu = []; biet = null; clearInterval(hen); $('ds').replaceChildren(); $('hop').hidden = true; $('vao').hidden = false; if ($('xem').open) $('xem').close(); document.title = 'Hộp thư Tết'; }
+$('ra').onclick = () => { fetch(KHO.url + '/auth/v1/logout', {method: 'POST', headers: {...dau(), Authorization: 'Bearer ' + phien.a}}).catch(() => {}); khoa(); };
+async function vao() { $('vao').hidden = true; $('hop').hidden = false; await lay(); clearInterval(hen); hen = setInterval(() => { if (!document.hidden && phien) lay(); }, 25000); }
+$('vao').onsubmit = async e => { e.preventDefault(); const b = $('vao').querySelector('button'); b.disabled = true; $('loi').textContent = ''; try { await xin('password', {email: $('mail').value.trim(), password: $('mk').value}); $('mk').value = ''; await vao(); } catch (x) { $('loi').textContent = /^4/.test(x.message) ? 'Sai mail hoặc mật khẩu.' : 'Chưa kết nối được, bồ thử lại nha.'; } b.disabled = false; };
+if (!KHO.url) $('chua').hidden = false; else { try { phien = JSON.parse(sessionStorage.getItem(P)); } catch {} phien ? vao() : $('vao').hidden = false; }
+}
+</script></body></html>
